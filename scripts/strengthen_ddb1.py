@@ -31,7 +31,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import resource
+try:
+    import resource
+except ModuleNotFoundError:  # Windows does not expose POSIX resource accounting.
+    resource = None
 import sys
 import time
 import urllib.request
@@ -1024,13 +1027,14 @@ def main(argv: list[str] | None = None) -> int:
     with (output_dir / "model_summary.json").open("w") as handle:
         json.dump(payload, handle, indent=2, sort_keys=True)
         handle.write("\n")
-    usage = resource.getrusage(resource.RUSAGE_SELF)
+    usage = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
+    cpu = os.times()
     timings = {
         "wall_seconds": round(time.perf_counter() - started, 3),
-        "user_cpu_seconds": round(float(usage.ru_utime), 3),
-        "system_cpu_seconds": round(float(usage.ru_stime), 3),
-        "max_rss": int(usage.ru_maxrss),
-        "max_rss_unit": "bytes_on_macos_kilobytes_elsewhere",
+        "user_cpu_seconds": round(usage.ru_utime if usage else cpu.user, 3),
+        "system_cpu_seconds": round(usage.ru_stime if usage else cpu.system, 3),
+        "max_rss": int(usage.ru_maxrss) if usage else None,
+        "max_rss_unit": "bytes_on_macos_kilobytes_elsewhere" if usage else None,
         "case_cutoff_seconds": {
             case["pdb"]: {cutoff: value["seconds"] for cutoff, value in case["cutoffs"].items()}
             for case in cases

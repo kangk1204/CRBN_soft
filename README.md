@@ -10,6 +10,13 @@ Protein Data Bank files, generated images, or word-processing documents.
 
 ## Quick start
 
+For the **four DDB1 conditions** (including internal deformation alone and
+the separate 9SVI example), start with the [standalone instructions](scripts/crbn_four_models/README.md)
+and the [versioned input and code ZIP](https://github.com/kangk1204/CRBN_soft/releases/tag/ddb1-v1.0.0).
+The [R1.1.1 release](https://github.com/kangk1204/CRBN_soft/releases/tag/data-r1.1.1-20261118)
+is the earlier reference analysis. The general setup below is not needed for
+the standalone calculation.
+
 You need Git and either Conda or Mamba. The commands below work on Linux and
 macOS. Windows users can run them in Windows Subsystem for Linux.
 
